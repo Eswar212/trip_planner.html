@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Yātrā — India Trip Planner</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --ink: #1a1208;
+    --paper: #f5efe4;
+    --saffron: #e8621a;
+    --gold: #c9952a;
+    --spice: #7a2e0e;
+    --mist: #e0d8cc;
+    --cream: #faf6ef;
+    --shadow: rgba(26,18,8,0.12);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Mono', monospace;
+    background: var(--paper);
+    color: var(--ink);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── noise texture overlay ── */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none; z-index: 9999; opacity: 0.5;
+  }
+
+  /* ── HEADER ── */
+  header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 2rem 4rem;
+    border-bottom: 1px solid var(--mist);
+    position: sticky; top: 0; background: var(--cream);
+    z-index: 100; backdrop-filter: blur(8px);
+  }
+
+  .logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2rem; font-weight: 300;
+    letter-spacing: 0.08em;
+    color: var(--spice);
+  }
+
+  .logo span { color: var(--saffron); font-style: italic; }
+
+  .tagline {
+    font-size: 0.65rem; letter-spacing: 0.25em;
+    text-transform: uppercase; color: var(--gold);
+  }
+
+  /* ── HERO ── */
+  .hero {
+    display: grid; grid-template-columns: 1fr 1fr;
+    min-height: 52vh; overflow: hidden;
+  }
+
+  .hero-text {
+    padding: 5rem 4rem;
+    display: flex; flex-direction: column; justify-content: center;
+    background: var(--cream);
+  }
+
+  .hero-eyebrow {
+    font-size: 0.6rem; letter-spacing: 0.35em;
+    text-transform: uppercase; color: var(--gold);
+    margin-bottom: 1.2rem;
+  }
+
+  .hero-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2.8rem, 5vw, 5rem);
+    font-weight: 300; line-height: 1.05;
+    color: var(--ink);
+    margin-bottom: 1.5rem;
+  }
+
+  .hero-title em { color: var(--saffron); font-style: italic; }
+
+  .hero-sub {
+    font-size: 0.72rem; letter-spacing: 0.05em;
+    color: #7a6a56; line-height: 1.8;
+    max-width: 38ch;
+  }
+
+  .hero-map {
+    background: var(--ink);
+    position: relative; overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  .map-pattern {
+    position: absolute; inset: 0;
+    background-image:
+      repeating-linear-gradient(0deg, transparent, transparent 39px, rgba(255,255,255,0.04) 40px),
+      repeating-linear-gradient(90deg, transparent, transparent 39px, rgba(255,255,255,0.04) 40px);
+  }
+
+  .map-label {
+    font-family: 'Cormorant Garamond', serif;
+    color: rgba(255,255,255,0.12);
+    font-size: 8rem; font-weight: 300;
+    letter-spacing: 0.1em;
+    z-index: 1; user-select: none;
+  }
+
+  /* ── STEPS NAV ── */
+  .steps-bar {
+    display: flex; align-items: center;
+    padding: 0 4rem;
+    background: var(--ink);
+    gap: 0;
+  }
+
+  .step-tab {
+    padding: 1rem 2rem;
+    font-size: 0.6rem; letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.35);
+    border-right: 1px solid rgba(255,255,255,0.08);
+    cursor: pointer;
+    transition: color 0.3s, background 0.3s;
+    white-space: nowrap;
+  }
+
+  .step-tab.active {
+    color: var(--saffron);
+    background: rgba(232,98,26,0.1);
+  }
+
+  .step-tab .num {
+    display: inline-block;
+    width: 1.4rem; height: 1.4rem;
+    border: 1px solid currentColor;
+    border-radius: 50%;
+    text-align: center; line-height: 1.4rem;
+    margin-right: 0.6rem;
+    font-size: 0.55rem;
+  }
+
+  /* ── MAIN CONTENT ── */
+  main { padding: 4rem; max-width: 1100px; margin: 0 auto; }
+
+  .section { display: none; animation: fadeUp 0.5s ease both; }
+  .section.active { display: block; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .section-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2.4rem; font-weight: 300;
+    margin-bottom: 0.4rem;
+  }
+
+  .section-title em { color: var(--saffron); font-style: italic; }
+
+  .section-note {
+    font-size: 0.65rem; letter-spacing: 0.15em;
+    text-transform: uppercase; color: var(--gold);
+    margin-bottom: 2.5rem;
+  }
+
+  /* ── FORM ELEMENTS ── */
+  .form-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 1.5rem; margin-bottom: 2.5rem;
+  }
+
+  .field { display: flex; flex-direction: column; gap: 0.5rem; }
+
+  .field label {
+    font-size: 0.6rem; letter-spacing: 0.2em;
+    text-transform: uppercase; color: var(--gold);
+  }
+
+  .field select, .field input {
+    appearance: none;
+    background: var(--cream);
+    border: 1px solid var(--mist);
+    border-radius: 2px;
+    padding: 0.85rem 1rem;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.8rem;
+    color: var(--ink);
+    transition: border-color 0.2s, box-shadow 0.2s;
+    outline: none;
+  }
+
+  .field select:focus, .field input:focus {
+    border-color: var(--saffron);
+    box-shadow: 0 0 0 3px rgba(232,98,26,0.1);
+  }
+
+  .field select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23c9952a' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 1rem center;
+    padding-right: 2.5rem;
+    cursor: pointer;
+  }
+
+  /* ── TRANSPORT CARDS ── */
+  .transport-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 1rem; margin-bottom: 2.5rem;
+  }
+
+  .transport-card {
+    border: 1px solid var(--mist);
+    padding: 1.5rem;
+    cursor: pointer;
+    transition: all 0.25s;
+    background: var(--cream);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .transport-card::after {
+    content: ''; position: absolute;
+    bottom: 0; left: 0; right: 0; height: 3px;
+    background: var(--saffron);
+    transform: scaleX(0); transform-origin: left;
+    transition: transform 0.3s;
+  }
+
+  .transport-card:hover, .transport-card.selected {
+    border-color: var(--saffron);
+    box-shadow: 4px 4px 0 var(--saffron);
+  }
+
+  .transport-card.selected::after { transform: scaleX(1); }
+
+  .transport-icon { font-size: 2rem; margin-bottom: 0.8rem; }
+
+  .transport-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.4rem; font-weight: 400;
+    margin-bottom: 0.3rem;
+  }
+
+  .transport-rate {
+    font-size: 0.62rem; color: #7a6a56; letter-spacing: 0.1em;
+  }
+
+  /* ── LODGE / RESTAURANT LISTS ── */
+  .pick-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 0.75rem; margin-bottom: 2.5rem;
+    max-height: 420px; overflow-y: auto;
+    padding-right: 0.5rem;
+  }
+
+  .pick-grid::-webkit-scrollbar { width: 4px; }
+  .pick-grid::-webkit-scrollbar-track { background: var(--mist); }
+  .pick-grid::-webkit-scrollbar-thumb { background: var(--gold); border-radius: 2px; }
+
+  .pick-card {
+    border: 1px solid var(--mist);
+    padding: 1rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: var(--cream);
+  }
+
+  .pick-card:hover, .pick-card.selected {
+    border-color: var(--saffron);
+    background: #fff8f3;
+  }
+
+  .pick-card.selected {
+    box-shadow: 3px 3px 0 var(--saffron);
+  }
+
+  .pick-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1rem; font-weight: 400;
+    margin-bottom: 0.25rem;
+  }
+
+  .pick-price {
+    font-size: 0.65rem; color: var(--saffron);
+    letter-spacing: 0.05em;
+  }
+
+  .pick-price-sub { font-size: 0.58rem; color: #9a8a76; }
+
+  /* ── BUTTON ── */
+  .btn {
+    display: inline-flex; align-items: center; gap: 0.6rem;
+    padding: 0.9rem 2.2rem;
+    background: var(--saffron);
+    color: white;
+    border: none; cursor: pointer;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem; letter-spacing: 0.18em;
+    text-transform: uppercase;
+    transition: all 0.2s;
+    clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+  }
+
+  .btn:hover {
+    background: var(--spice);
+    transform: translate(-2px, -2px);
+    box-shadow: 4px 4px 0 var(--gold);
+  }
+
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; box-shadow: none; }
+
+  .btn-secondary {
+    background: transparent;
+    color: var(--ink);
+    border: 1px solid var(--ink);
+    clip-path: none;
+  }
+
+  .btn-secondary:hover { background: var(--ink); color: var(--paper); box-shadow: none; }
+
+  .btn-row { display: flex; gap: 1rem; margin-top: 1rem; }
+
+  /* ── SUMMARY ── */
+  .summary-wrap {
+    display: grid; grid-template-columns: 1fr 340px;
+    gap: 3rem;
+  }
+
+  .summary-line {
+    display: flex; align-items: baseline; justify-content: space-between;
+    padding: 0.85rem 0;
+    border-bottom: 1px solid var(--mist);
+    font-size: 0.75rem;
+  }
+
+  .summary-line:last-child { border-bottom: none; }
+
+  .summary-key {
+    font-size: 0.6rem; letter-spacing: 0.18em;
+    text-transform: uppercase; color: var(--gold);
+  }
+
+  .summary-val {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.1rem;
+  }
+
+  .total-box {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 2.5rem;
+    display: flex; flex-direction: column; gap: 1.5rem;
+  }
+
+  .total-label {
+    font-size: 0.6rem; letter-spacing: 0.25em;
+    text-transform: uppercase; color: rgba(255,255,255,0.4);
+  }
+
+  .total-amount {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 3.2rem; font-weight: 300;
+    color: var(--saffron); line-height: 1;
+  }
+
+  .total-breakdown { display: flex; flex-direction: column; gap: 0.6rem; }
+
+  .breakdown-row {
+    display: flex; justify-content: space-between;
+    font-size: 0.65rem; color: rgba(255,255,255,0.55);
+  }
+
+  .breakdown-row.highlight { color: var(--paper); }
+
+  .ornament {
+    text-align: center;
+    font-size: 1.4rem; color: var(--gold);
+    margin: 0.5rem 0; letter-spacing: 0.3em;
+    opacity: 0.6;
+  }
+
+  /* ── ERROR ── */
+  .error-msg {
+    background: #fdf0ec;
+    border-left: 3px solid var(--saffron);
+    padding: 0.7rem 1rem;
+    font-size: 0.7rem;
+    color: var(--spice);
+    margin-bottom: 1rem;
+    display: none;
+  }
+
+  .error-msg.show { display: block; }
+
+  /* ── responsive ── */
+  @media (max-width: 768px) {
+    header { padding: 1.2rem 1.5rem; }
+    .hero { grid-template-columns: 1fr; }
+    .hero-map { display: none; }
+    main { padding: 2rem 1.5rem; }
+    .steps-bar { padding: 0 1.5rem; gap: 0; overflow-x: auto; }
+    .form-grid { grid-template-columns: 1fr; }
+    .transport-grid { grid-template-columns: 1fr; }
+    .pick-grid { grid-template-columns: 1fr 1fr; }
+    .summary-wrap { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="logo">Yā<span>trā</span></div>
+  </div>
+  <div class="tagline">India · Travel Cost Planner</div>
+</header>
+
+<section class="hero">
+  <div class="hero-text">
+    <p class="hero-eyebrow">Plan your journey</p>
+    <h1 class="hero-title">Travel <em>India</em><br>without surprises.</h1>
+    <p class="hero-sub">Select your cities, pick a lodge and restaurant, choose how you travel — and get your full trip cost in seconds.</p>
+  </div>
+  <div class="hero-map">
+    <div class="map-pattern"></div>
+    <div class="map-label">भारत</div>
+  </div>
+</section>
+
+<nav class="steps-bar">
+  <div class="step-tab active" data-step="1"><span class="num">1</span>Journey</div>
+  <div class="step-tab" data-step="2"><span class="num">2</span>Transport</div>
+  <div class="step-tab" data-step="3"><span class="num">3</span>Restaurant</div>
+  <div class="step-tab" data-step="4"><span class="num">4</span>Lodge</div>
+  <div class="step-tab" data-step="5"><span class="num">5</span>Summary</div>
+</nav>
+
+<main>
+
+  <!-- STEP 1: Journey -->
+  <div class="section active" id="step-1">
+    <h2 class="section-title">Your <em>Journey</em></h2>
+    <p class="section-note">Step 01 — Where are you going?</p>
+
+    <div class="form-grid">
+      <div class="field">
+        <label>Source City</label>
+        <select id="source">
+          <option value="">— Select —</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Destination City</label>
+        <select id="destination">
+          <option value="">— Select —</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Number of Stay Days</label>
+        <input type="number" id="days" min="1" value="3" placeholder="e.g. 3"/>
+      </div>
+    </div>
+
+    <div class="error-msg" id="err-1">Please fill in all fields with valid values.</div>
+
+    <div class="btn-row">
+      <button class="btn" onclick="goStep(2)">Continue →</button>
+    </div>
+  </div>
+
+  <!-- STEP 2: Transport -->
+  <div class="section" id="step-2">
+    <h2 class="section-title">Choose <em>Transport</em></h2>
+    <p class="section-note">Step 02 — How will you travel?</p>
+
+    <div class="transport-grid" id="transport-grid">
+      <div class="transport-card" data-mode="Bus" onclick="selectTransport(this)">
+        <div class="transport-icon">🚌</div>
+        <div class="transport-name">Bus</div>
+        <div class="transport-rate">₹1.5 per km</div>
+      </div>
+      <div class="transport-card" data-mode="Train" onclick="selectTransport(this)">
+        <div class="transport-icon">🚆</div>
+        <div class="transport-name">Train</div>
+        <div class="transport-rate">₹1/km + ₹50 base</div>
+      </div>
+      <div class="transport-card" data-mode="Flight" onclick="selectTransport(this)">
+        <div class="transport-icon">✈️</div>
+        <div class="transport-name">Flight</div>
+        <div class="transport-rate">₹3,300 + ₹2/km</div>
+      </div>
+    </div>
+
+    <div class="error-msg" id="err-2">Please select a transport mode.</div>
+    <div class="btn-row">
+      <button class="btn btn-secondary" onclick="goStep(1)">← Back</button>
+      <button class="btn" onclick="goStep(3)">Continue →</button>
+    </div>
+  </div>
+
+  <!-- STEP 3: Restaurant -->
+  <div class="section" id="step-3">
+    <h2 class="section-title">Pick a <em>Restaurant</em></h2>
+    <p class="section-note">Step 03 — Where will you dine?</p>
+    <div class="pick-grid" id="restaurant-grid"></div>
+    <div class="error-msg" id="err-3">Please select a restaurant.</div>
+    <div class="btn-row">
+      <button class="btn btn-secondary" onclick="goStep(2)">← Back</button>
+      <button class="btn" onclick="goStep(4)">Continue →</button>
+    </div>
+  </div>
+
+  <!-- STEP 4: Lodge -->
+  <div class="section" id="step-4">
+    <h2 class="section-title">Choose a <em>Lodge</em></h2>
+    <p class="section-note">Step 04 — Where will you rest?</p>
+    <div class="pick-grid" id="lodge-grid"></div>
+    <div class="error-msg" id="err-4">Please select a lodge.</div>
+    <div class="btn-row">
+      <button class="btn btn-secondary" onclick="goStep(3)">← Back</button>
+      <button class="btn" onclick="goStep(5)">See Summary →</button>
+    </div>
+  </div>
+
+  <!-- STEP 5: Summary -->
+  <div class="section" id="step-5">
+    <h2 class="section-title">Trip <em>Summary</em></h2>
+    <p class="section-note">Step 05 — Your complete breakdown</p>
+    <div class="summary-wrap">
+      <div class="summary-details" id="summary-details"></div>
+      <div class="total-box" id="total-box"></div>
+    </div>
+    <div class="btn-row" style="margin-top:2rem">
+      <button class="btn btn-secondary" onclick="goStep(4)">← Back</button>
+      <button class="btn" onclick="restart()">Plan Another Trip</button>
+    </div>
+  </div>
+
+</main>
+
+<script>
+// ── DATA ──────────────────────────────────────────────
+const cities = ["Hyderabad","Mumbai","Delhi","Chennai","Bengaluru","Kolkata","Pune","Ahmedabad","Jaipur","Lucknow"];
+
+const restPfx = ["Royal","Spice","Green","Urban","Golden","Tasty","Grand","Heritage","Blue","Flavour"];
+const restSfx = ["Kitchen","Dine","Restaurant","Cafe","Palace","Hub","Bistro","Garden"];
+const lodgePfx = ["Sunrise","Comfort","Royal","Grand","City","Lakeview","Metro","Elite"];
+const lodgeSfx = ["Lodge","Inn","Stay","Residency","Suites","Hotel","Retreat"];
+
+function seededRand(seed) {
+  let s = seed;
+  return () => { s = (s * 9301 + 49297) % 233280; return s / 233280; };
+}
+
+function generateData(city) {
+  const r = seededRand(city.charCodeAt(0) * 137 + city.charCodeAt(1) * 31);
+  const restaurants = [], lodges = [], usedR = new Set(), usedL = new Set();
+
+  while (restaurants.length < 30) {
+    const name = restPfx[Math.floor(r() * restPfx.length)] + " " + restSfx[Math.floor(r() * restSfx.length)];
+    if (!usedR.has(name)) { usedR.add(name); restaurants.push({ name, cost: Math.floor(r() * 950) + 250 }); }
+  }
+
+  while (lodges.length < 30) {
+    const name = lodgePfx[Math.floor(r() * lodgePfx.length)] + " " + lodgeSfx[Math.floor(r() * lodgeSfx.length)];
+    if (!usedL.has(name)) { usedL.add(name); lodges.push({ name, cost: Math.floor(r() * 4000) + 1000 }); }
+  }
+
+  return { restaurants, lodges };
+}
+
+// ── STATE ─────────────────────────────────────────────
+let state = { source: '', destination: '', days: 0, distance: 0, transport: null, restaurant: null, lodge: null };
+let destData = null;
+let currentStep = 1;
+
+// ── POPULATE SELECTS ──────────────────────────────────
+const srcSel = document.getElementById('source');
+const dstSel = document.getElementById('destination');
+
+cities.forEach(c => {
+  [srcSel, dstSel].forEach(s => {
+    const o = document.createElement('option');
+    o.value = c; o.textContent = c;
+    s.appendChild(o);
+  });
+});
+
+// ── NAVIGATION ────────────────────────────────────────
+function goStep(n) {
+  if (n > currentStep && !validate(currentStep)) return;
+
+  if (n === 3 && currentStep < 3) buildRestaurants();
+  if (n === 4 && currentStep < 4) buildLodges();
+  if (n === 5) buildSummary();
+
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.getElementById('step-' + n).classList.add('active');
+  document.querySelectorAll('.step-tab').forEach(t => {
+    t.classList.toggle('active', +t.dataset.step === n);
+  });
+  currentStep = n;
+  window.scrollTo({ top: 200, behavior: 'smooth' });
+}
+
+function validate(step) {
+  const err = id => document.getElementById('err-' + id);
+  if (step === 1) {
+    const src = srcSel.value, dst = dstSel.value, days = +document.getElementById('days').value;
+    if (!src || !dst || src === dst || days < 1) { err(1).classList.add('show'); return false; }
+    err(1).classList.remove('show');
+    state.source = src; state.destination = dst; state.days = days;
+    state.distance = Math.floor(Math.random() * 1900) + 100;
+    destData = generateData(dst);
+    return true;
+  }
+  if (step === 2) {
+    if (!state.transport) { document.getElementById('err-2').classList.add('show'); return false; }
+    document.getElementById('err-2').classList.remove('show');
+    return true;
+  }
+  if (step === 3) {
+    if (!state.restaurant) { document.getElementById('err-3').classList.add('show'); return false; }
+    document.getElementById('err-3').classList.remove('show');
+    return true;
+  }
+  if (step === 4) {
+    if (!state.lodge) { document.getElementById('err-4').classList.add('show'); return false; }
+    document.getElementById('err-4').classList.remove('show');
+    return true;
+  }
+  return true;
+}
+
+// ── TRANSPORT ─────────────────────────────────────────
+function selectTransport(el) {
+  document.querySelectorAll('.transport-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  state.transport = el.dataset.mode;
+}
+
+// ── RESTAURANTS ───────────────────────────────────────
+function buildRestaurants() {
+  const grid = document.getElementById('restaurant-grid');
+  grid.innerHTML = '';
+  state.restaurant = null;
+  destData.restaurants.forEach((r, i) => {
+    const d = document.createElement('div');
+    d.className = 'pick-card';
+    d.innerHTML = `<div class="pick-name">${r.name}</div><div class="pick-price">₹${r.cost} <span class="pick-price-sub">/ person / day</span></div>`;
+    d.onclick = () => {
+      document.querySelectorAll('#restaurant-grid .pick-card').forEach(c => c.classList.remove('selected'));
+      d.classList.add('selected');
+      state.restaurant = r;
+    };
+    grid.appendChild(d);
+  });
+}
+
+// ── LODGES ────────────────────────────────────────────
+function buildLodges() {
+  const grid = document.getElementById('lodge-grid');
+  grid.innerHTML = '';
+  state.lodge = null;
+  destData.lodges.forEach(l => {
+    const d = document.createElement('div');
+    d.className = 'pick-card';
+    d.innerHTML = `<div class="pick-name">${l.name}</div><div class="pick-price">₹${l.cost} <span class="pick-price-sub">/ day</span></div>`;
+    d.onclick = () => {
+      document.querySelectorAll('#lodge-grid .pick-card').forEach(c => c.classList.remove('selected'));
+      d.classList.add('selected');
+      state.lodge = l;
+    };
+    grid.appendChild(d);
+  });
+}
+
+// ── SUMMARY ───────────────────────────────────────────
+function buildSummary() {
+  const { source, destination, days, distance, transport, restaurant, lodge } = state;
+
+  let transportCost;
+  if (transport === 'Bus') transportCost = distance * 1.5;
+  else if (transport === 'Train') transportCost = distance * 1 + 50;
+  else transportCost = 2500 + (distance * 2) + 800;
+
+  const foodCost = restaurant.cost * days;
+  const hotelCost = lodge.cost * days;
+  const total = transportCost + foodCost + hotelCost;
+
+  const fmt = n => '₹' + Math.round(n).toLocaleString('en-IN');
+
+  const pairs = [
+    ['Source', source], ['Destination', destination],
+    ['Distance', distance + ' km'], ['Stay', days + (days === 1 ? ' day' : ' days')],
+    ['Transport', transport], ['Restaurant', restaurant.name],
+    ['Lodge', lodge.name],
+  ];
+
+  document.getElementById('summary-details').innerHTML = pairs.map(([k, v]) => `
+    <div class="summary-line">
+      <span class="summary-key">${k}</span>
+      <span class="summary-val">${v}</span>
+    </div>
+  `).join('') + `<div class="ornament">✦ ✦ ✦</div>`;
+
+  document.getElementById('total-box').innerHTML = `
+    <div>
+      <div class="total-label">Total Trip Cost</div>
+      <div class="total-amount">${fmt(total)}</div>
+    </div>
+    <div class="total-breakdown">
+      <div class="breakdown-row highlight"><span>Transport</span><span>${fmt(transportCost)}</span></div>
+      <div class="breakdown-row highlight"><span>Food (${days}d)</span><span>${fmt(foodCost)}</span></div>
+      <div class="breakdown-row highlight"><span>Hotel (${days}d)</span><span>${fmt(hotelCost)}</span></div>
+    </div>
+    <div class="total-label" style="margin-top:auto; font-size:0.55rem; opacity:0.4">All prices in Indian Rupees (INR)</div>
+  `;
+}
+
+function restart() {
+  state = { source:'', destination:'', days:0, distance:0, transport:null, restaurant:null, lodge:null };
+  destData = null;
+  srcSel.value = ''; dstSel.value = '';
+  document.getElementById('days').value = 3;
+  document.querySelectorAll('.transport-card').forEach(c => c.classList.remove('selected'));
+  goStep(1);
+}
+</script>
+</body>
+</html>
